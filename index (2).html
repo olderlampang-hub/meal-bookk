@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจองเลี้ยงอาหาร</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #f09433 0%, #dc2743 50%, #bc1888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 300;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    label span { color: #dc2743; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      background: #ffffff;
+      border-radius: 10px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      color: #333;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #dc2743;
+      box-shadow: 0 0 0 3px rgba(220, 39, 67, 0.1);
+    }
+
+    input::placeholder, textarea::placeholder { color: #999; font-weight: 300; }
+
+    input:disabled, select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #fafafa;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #f09433 0%, #dc2743 50%, #bc1888 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      box-shadow: 0 4px 15px rgba(220, 39, 67, 0.3);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(220, 39, 67, 0.4);
+    }
+
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .note {
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 300;
+      color: #888;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .loading { display: none; text-align: center; margin-top: 20px; }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 10px;
+      border: 3px solid rgba(220, 39, 67, 0.2);
+      border-top-color: #dc2743;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading p { color: #666; font-weight: 300; }
+
+    .message {
+      padding: 12px 16px;
+      margin-top: 20px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #f09433 0%, #dc2743 100%);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 30px 20px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ระบบจองเลี้ยงอาหาร</h1>
+    <p class="subtitle">ศพส.จังหวัดลำปาง<br>จำนวนผู้สูงอายุ 97 คน</p>
+
+    <form id="bookingForm">
+      <div class="form-group">
+        <label for="date">วันที่จอง <span>*</span></label>
+        <input type="date" id="date" name="date" required>
+      </div>
+
+      <div class="form-group">
+        <label for="meal">มื้ออาหาร <span>*</span></label>
+        <select id="meal" name="meal" required disabled>
+          <option value="">-- กรุณาเลือกวันที่ก่อน --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="menu">ระบุอาหารที่จัดเลี้ยง <span>*</span></label>
+        <textarea id="menu" name="menu" required placeholder="เช่น ข้าวผัดหมู น้ำพริกหนุ่ม ผลไม้"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="name">ชื่อผู้จอง <span>*</span></label>
+        <input type="text" id="name" name="name" required placeholder="กรอกชื่อ-นามสกุล">
+      </div>
+
+      <div class="form-group">
+        <label for="phone">เบอร์โทรศัพท์ติดต่อ <span>*</span></label>
+        <input type="tel" id="phone" name="phone" required pattern="[0-9]{10}" maxlength="10" placeholder="0812345678">
+      </div>
+
+      <button type="submit" id="submitBtn">บันทึกการจอง</button>
+    </form>
+
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>กำลังประมวลผล...</p>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <p class="note">กรุณารอรับการติดต่อกลับจากเจ้าหน้าที่เพื่อยืนยันการจองอีกครั้งค่ะ<br>ขอบคุณค่ะ/ขอบคุณครับ</p>
+  </div>
+
+  <script>
+    var MSG_SELECT_DATE = '<option value="">-- กรุณาเลือกวันที่ก่อน --</option>';
+    var messageTimer = null;
+
+    function getToday() {
+      var d = new Date();
+      return d.getFullYear() + '-' +
+        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+        String(d.getDate()).padStart(2, '0');
+    }
+
+    // ตั้งวันที่ขั้นต่ำเป็นวันนี้
+    window.onload = function() {
+      document.getElementById('date').setAttribute('min', getToday());
+    };
+
+    document.getElementById('date').addEventListener('change', updateAvailableMeals);
+    document.getElementById('bookingForm').addEventListener('submit', handleSubmit);
+
+    // เช็คมื้ออาหารที่ว่างในวันที่เลือก แล้วปรับ dropdown
+    function updateAvailableMeals() {
+      var date = document.getElementById('date').value;
+      var mealSelect = document.getElementById('meal');
+
+      mealSelect.innerHTML = '<option value="">-- กำลังโหลด... --</option>';
+      mealSelect.disabled = true;
+
+      if (!date) {
+        mealSelect.innerHTML = MSG_SELECT_DATE;
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(meals) {
+          if (!meals || meals.length === 0) {
+            mealSelect.innerHTML = '<option value="">-- วันนี้ไม่มีมื้อที่ว่าง --</option>';
+            return;
+          }
+          mealSelect.innerHTML = '<option value="">-- เลือกมื้ออาหาร --</option>';
+          for (var i = 0; i < meals.length; i++) {
+            var option = document.createElement('option');
+            option.value = meals[i].value;
+            option.textContent = meals[i].label;
+            mealSelect.appendChild(option);
+          }
+          mealSelect.disabled = false;
+        })
+        .withFailureHandler(function(error) {
+          mealSelect.innerHTML = MSG_SELECT_DATE;
+          showMessage('เกิดข้อผิดพลาดในการโหลดมื้ออาหารที่ว่าง', 'error');
+          console.error(error);
+        })
+        .getAvailableMeals(date);
+    }
+
+    // จัดการการ submit form
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      var submitBtn = document.getElementById('submitBtn');
+      var loading = document.querySelector('.loading');
+
+      var formData = {
+        date: document.getElementById('date').value,
+        meal: document.getElementById('meal').value,
+        menu: document.getElementById('menu').value.trim(),
+        name: document.getElementById('name').value.trim(),
+        phone: document.getElementById('phone').value.trim()
+      };
+
+      submitBtn.disabled = true;
+      loading.style.display = 'block';
+      hideMessage();
+
+      function done() {
+        submitBtn.disabled = false;
+        loading.style.display = 'none';
+      }
+
+      // ตรวจสอบการจองซ้ำก่อนบันทึก
+      google.script.run
+        .withSuccessHandler(function(isDuplicate) {
+          if (isDuplicate) {
+            showMessage('มื้ออาหารนี้ถูกจองแล้ว กรุณาเลือกมื้อหรือวันอื่น', 'error');
+            updateAvailableMeals();
+            done();
+            return;
+          }
+
+          google.script.run
+            .withSuccessHandler(function(result) {
+              if (result.success) {
+                showMessage(result.message, 'success');
+                document.getElementById('bookingForm').reset();
+                document.getElementById('meal').innerHTML = MSG_SELECT_DATE;
+                document.getElementById('meal').disabled = true;
+                document.getElementById('date').setAttribute('min', getToday());
+              } else {
+                showMessage(result.message, 'error');
+                updateAvailableMeals();
+              }
+              done();
+            })
+            .withFailureHandler(function(error) {
+              showMessage('เกิดข้อผิดพลาด: ' + error.toString(), 'error');
+              done();
+            })
+            .saveReservation(formData);
+        })
+        .withFailureHandler(function(error) {
+          showMessage('เกิดข้อผิดพลาดในการตรวจสอบ: ' + error.toString(), 'error');
+          done();
+        })
+        .checkDuplicateBooking(formData.date, formData.meal);
+    }
+
+    function showMessage(text, type) {
+      var messageDiv = document.getElementById('message');
+      messageDiv.textContent = text;
+      messageDiv.className = 'message ' + type;
+      messageDiv.style.display = 'block';
+
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(hideMessage, type === 'success' ? 10000 : 5000);
+    }
+
+    function hideMessage() {
+      document.getElementById('message').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
